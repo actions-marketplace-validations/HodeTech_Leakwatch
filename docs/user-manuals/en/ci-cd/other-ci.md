@@ -13,6 +13,8 @@ Choose the method that best suits your runner environment:
 
 ### via `go install` (requires Go on the runner)
 
+The runner needs Go 1.27.5 or later, the minimum set by the `go` directive in Leakwatch's `go.mod`.
+
 ```bash
 go install github.com/HodeTech/leakwatch@latest
 ```
@@ -20,7 +22,7 @@ go install github.com/HodeTech/leakwatch@latest
 Pin to a specific version for reproducible builds:
 
 ```bash
-go install github.com/HodeTech/leakwatch@v1.8.0
+go install github.com/HodeTech/leakwatch@v1.8.4
 ```
 
 ### via the Docker image (no Go required)
@@ -32,8 +34,9 @@ Use `ghcr.io/hodetech/leakwatch:latest` as a job image or run it with `docker ru
 Download the appropriate tarball from [GitHub Releases](https://github.com/HodeTech/Leakwatch/releases), extract, and place on `PATH`:
 
 ```bash
-curl -LO https://github.com/HodeTech/Leakwatch/releases/latest/download/leakwatch_Linux_amd64.tar.gz
-tar -xzf leakwatch_Linux_amd64.tar.gz
+LEAKWATCH_VERSION=v1.8.4
+curl -LO "https://github.com/HodeTech/Leakwatch/releases/download/${LEAKWATCH_VERSION}/leakwatch_${LEAKWATCH_VERSION#v}_linux_amd64.tar.gz"
+tar -xzf "leakwatch_${LEAKWATCH_VERSION#v}_linux_amd64.tar.gz"
 sudo mv leakwatch /usr/local/bin/leakwatch
 ```
 
@@ -74,9 +77,9 @@ The following `.gitlab-ci.yml` job installs Leakwatch, runs a filesystem scan, a
 ```yaml
 leakwatch:
   stage: test
-  image: golang:1.25-alpine
+  image: golang:1.27-alpine
   script:
-    - go install github.com/HodeTech/leakwatch@v1.8.0
+    - go install github.com/HodeTech/leakwatch@v1.8.4
     - leakwatch scan fs . --format json -o leakwatch.json --no-verify
   artifacts:
     when: always
@@ -108,7 +111,7 @@ leakwatch scan fs . --no-verify --format sarif -o results.sarif
 
 ```yaml
 - script: |
-    go install github.com/HodeTech/leakwatch@v1.8.0
+    go install github.com/HodeTech/leakwatch@v1.8.4
     leakwatch scan fs . --format sarif -o $(Build.ArtifactStagingDirectory)/leakwatch.sarif --no-verify
   displayName: "Leakwatch secret scan"
 
@@ -124,7 +127,7 @@ leakwatch scan fs . --no-verify --format sarif -o results.sarif
 stage('Secret scan') {
     steps {
         sh '''
-            go install github.com/HodeTech/leakwatch@v1.8.0
+            go install github.com/HodeTech/leakwatch@v1.8.4
             leakwatch scan fs . --format json -o leakwatch.json --no-verify
         '''
         archiveArtifacts artifacts: 'leakwatch.json', allowEmptyArchive: true

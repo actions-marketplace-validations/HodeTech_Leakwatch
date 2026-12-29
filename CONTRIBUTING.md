@@ -13,9 +13,9 @@ go test -race ./...
 
 ## Requirements
 
-- Go 1.25+
+- Go 1.27.5 or later (the `go` directive in `go.mod`; CI pins 1.27.5)
 - gofumpt
-- golangci-lint v2+
+- golangci-lint v2.15.0 (the version CI installs; build it with Go 1.27 so it can load Go 1.27 export data)
 - Git 2.30+
 
 ## Development Workflow

@@ -1,7 +1,7 @@
 # Leakwatch - Getting Started Guide
 
-> **Document Version:** 1.1
-> **Date:** 2026-08-11
+> **Document Version:** 1.7
+> **Date:** 2026-11-12
 > **Status:** Approved
 
 ---
@@ -60,7 +60,7 @@ You can use one of the following methods to install Leakwatch on your system.
 
 ### 2.1 Go Install
 
-If Go 1.25 or higher is installed:
+If Go 1.27.5 or higher is installed:
 
 ```bash
 go install github.com/HodeTech/leakwatch@latest
@@ -81,16 +81,23 @@ You can download the binary suitable for your platform from the GitHub Releases 
 ```bash
 # Release archives follow the naming pattern (no "v" prefix, lowercase OS/arch):
 #   leakwatch_<version>_<os>_<arch>.tar.gz
-# Examples:
-#   leakwatch_1.6.0_linux_amd64.tar.gz
-#   leakwatch_1.6.0_darwin_arm64.tar.gz
-#   leakwatch_1.6.0_windows_amd64.zip
+# Examples (for release v1.8.4):
+#   leakwatch_1.8.4_linux_amd64.tar.gz
+#   leakwatch_1.8.4_darwin_arm64.tar.gz
+#   leakwatch_1.8.4_windows_amd64.zip
 #
 # Download the archive for your platform from the Releases page:
 # https://github.com/HodeTech/Leakwatch/releases/latest
 #
-# Example for Linux amd64 (replace 1.6.0 with the current release version, no "v" prefix):
-curl -sSfL https://github.com/HodeTech/Leakwatch/releases/latest/download/leakwatch_1.6.0_linux_amd64.tar.gz | tar xz
+# To verify the signature and checksum before extracting, follow the "Prebuilt binary"
+# steps in the installation manual instead of piping the download straight into tar.
+#
+# Example for Linux amd64. The release tag keeps its "v"; the archive name does not.
+LEAKWATCH_VERSION=v1.8.4
+ARCHIVE="leakwatch_${LEAKWATCH_VERSION#v}_linux_amd64.tar.gz"
+curl -sSfLO "https://github.com/HodeTech/Leakwatch/releases/download/${LEAKWATCH_VERSION}/${ARCHIVE}"
+# (verify "${ARCHIVE}" here, as described in the installation manual)
+tar xzf "${ARCHIVE}"
 
 # Move binary to PATH
 sudo mv leakwatch /usr/local/bin/
@@ -117,7 +124,7 @@ leakwatch version
 Expected output:
 
 ```
-leakwatch 1.6.0 (commit: abc1234, built: 2026-05-25)
+leakwatch 1.8.4 (commit: 1a2b3c4, built: 2026-12-12T12:00:00Z)
 ```
 
 ---

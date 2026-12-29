@@ -7,6 +7,178 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [v1.8.4] - 2026-12-12
+
+### Security
+
+- **Patched Go toolchain and network libraries** — build and CI now use Go
+  1.27.5, and `golang.org/x/net` is updated to v0.64.0. The Docker builder
+  uses the corresponding pinned Go image. Building from source requires Go
+  1.27.5 or later.
+- **VS Code development dependencies** — refresh vulnerable transitive
+  packages and override the packaging tool's `minimatch` dependency to a
+  patched version. The VSIX does not bundle these development dependencies.
+
+### Fixed
+
+- **AWS verification request budget** — disable internal AWS SDK retries for
+  the STS verifier so retryable responses cannot send extra requests without
+  passing the verification engine's rate limit.
+- **Provider reference audit** — allow GitHub's official `blog.github.com`
+  redirect when checking the GitHub token documentation.
+- **Private registry documentation** — describe `DOCKER_CONFIG` as the
+  directory containing Docker’s `config.json`, rather than a file path.
+
+- **Installation manual (EN/TR)** — the archive-name example still showed the
+  previous release (`1.8.2`) as its example version after v1.8.3.
+
+### Changed
+
+- **Dependencies and CI** — update AWS and Google Cloud SDKs, go-git,
+  slack-go, VS Code build tools, and pinned GitHub Actions.
+- **Documentation contract test catches stale previous-release mentions** —
+  the release-pin test only recognizes pins in known contexts (an action
+  input, a pre-commit `rev`, an image tag), so a stale version in free prose or
+  a snippet (an archive-name example, a "downloads the prebuilt `vX` binary"
+  sentence, a `go install ...@vX` note) survived a version bump and had to be
+  found by hand. A second check now takes the release listed below
+  `ReleaseVersion` in this changelog and fails on every mention of it, with or
+  without the `v`, in the current documentation unless the paragraph carries
+  the existing `<!-- leakwatch-version: historical vX.Y.Z -->` marker. Run
+  against the v1.8.3 preparation commit it reports every mention that was
+  fixed by hand afterwards.
+
+## [v1.8.3] - 2026-11-12
+
+### Security
+
+- **Multi-arch container image manifests are now signed** — releases through
+  v1.8.2 signed only the per-architecture images (`:X.Y.Z-amd64`,
+  `:X.Y.Z-arm64`), so `cosign verify ghcr.io/hodetech/leakwatch:latest` — the
+  reference `docker pull` actually resolves — found no signature. The release
+  pipeline now also signs the multi-arch manifest lists (`:X.Y.Z`, `:vX.Y`,
+  `:latest`) and signs every image by digest instead of by bare tag, which
+  removes cosign's "uses a tag, not a digest" warning. Images and the manifest
+  list from v1.8.3 onwards verify with the command in the installation manual.
+
+### Fixed
+
+- **Prebuilt-binary install instructions** — the manuals (EN/TR installation
+  and "other CI"), the getting-started guide, and the release standards pointed
+  at `leakwatch_Linux_amd64.tar.gz` / `leakwatch_$(uname -s)_$(uname -m)`
+  assets that do not exist (HTTP 404); release archives are named
+  `leakwatch_<version>_<os>_<arch>.tar.gz` with a lowercase OS and no `v`. The
+  examples now pin the version explicitly, and the installation manual walks
+  through download → verify → install (verification happens before the archive
+  is extracted, and a failed signature check stops the sequence). It documents
+  the real signature files (`checksums.txt.bundle`, not
+  `checksums.txt.sig`/`.pem`) with `cosign verify-blob` and checksum commands
+  that were run against a real release, plus image-signature verification. The
+  release standards gain a recovery procedure for a release workflow that fails
+  after the images are pushed.
+- **Pre-commit hook scope** — the pre-commit manual (EN/TR) and the CI/CD
+  guide said the bundled hook sets `pass_filenames: false` and scans the whole
+  working tree, including unstaged files. The hook keeps pre-commit's default
+  `pass_filenames: true`: it scans only the files staged for the commit (use
+  `pre-commit run leakwatch --all-files` or `leakwatch scan fs` for a wider
+  scan). The hook itself is unchanged; only the documentation was wrong.
+- **`leakwatch version` output in the docs** — the manuals and the getting-started
+  guide showed `leakwatch v1.8.2 (…)` or a stale `leakwatch 1.6.0 (…)`; the
+  binary prints the bare version (`leakwatch 1.8.2 (…)`). The examples now match,
+  and a documentation contract test keeps them tied to the current release and
+  rejects a `v`-prefixed example.
+
+### Changed
+
+- **Site and VS Code release workflows run on Node 24** —
+  `actions/upload-pages-artifact` v5.0.0 (it bundles `upload-artifact` v7
+  instead of v4, which triggered GitHub's Node.js 20 deprecation warning on
+  every site deployment; `include-hidden-files: true` keeps `site/.nojekyll`
+  in the artifact) and `actions/download-artifact` v8.0.2.
+- **Dependabot holds `github.com/spf13/pflag` at v1.0.10** — the v1.1.x line
+  renders every boolean flag as `--flag[=true|false]` in `--help`; the rule is
+  documented in `.github/dependabot.yml` together with how to adopt it.
+
+## [v1.8.2] - 2026-11-12
+
+### Changed
+
+- **GitHub Action uploads SARIF with CodeQL Action v4** — with
+  `sarif-upload: true`, the action now calls
+  `github/codeql-action/upload-sarif` v4.39.3 instead of v3.36.0 (CodeQL Action
+  v3 is scheduled for deprecation in December 2026). The inputs the action
+  passes (`sarif_file` and `category: leakwatch`) are unchanged. v4 runs on
+  Node.js 24, which GitHub-hosted runners already provide; self-hosted runners
+  need Actions runner 2.327.1 or newer.
+- **Dependency updates** — AWS SDK for Go v2 (`aws-sdk-go-v2` v1.47.8,
+  `config` v1.33.16, `credentials` v1.20.16, `service/s3` v1.114.9,
+  `service/sts` v1.51.9, `smithy-go` v1.28.8), `google.golang.org/api` v0.311.0
+  with gRPC v1.85.0, and `github.com/slack-go/slack` v0.35.0, which includes the
+  fix for GHSA-pj2x-fjjr-q84c in `InteractionCallbackParse` (not used by
+  Leakwatch). `github.com/spf13/pflag` stays at v1.0.10 because v1.1.0 renders
+  every boolean flag as `--flag[=true|false]` in `--help` output.
+- **Release and CI pipeline actions** — `goreleaser/goreleaser-action` v7.3.0
+  (verifies the downloaded GoReleaser checksum and cosign signature),
+  `actions/upload-artifact` v7.0.2, `actions/setup-node` v7.1.0,
+  `docker/login-action` v4.8.0, `sigstore/cosign-installer` v4.1.3 (cosign
+  v3.1.4), `anchore/sbom-action/download-syft` v0.24.3, and
+  `actions/deploy-pages` v5.0.1.
+
+### Security
+
+- **Go toolchain moved to 1.27.4** — Go 1.27.4 fixes GO-2026-6859 (an HTTP/1
+  server crash caused by a `MaxBytesReader` header race in `net/http`). The
+  `go` directive, every CI workflow, the release workflow, the site deployment
+  workflow, and the `Dockerfile` builder image now use Go 1.27.4. Building from
+  source (`go install`, the pre-commit hook) now requires **Go 1.27.4 or
+  later**.
+- **`github.com/klauspost/compress` v1.20.2** — fixes GO-2026-6865 (a panic on
+  specially crafted two-block zstd frames). The module is pulled in by
+  `go-containerregistry` to decompress zstd image layers, and `govulncheck`
+  reported Leakwatch as affected.
+
+## [v1.8.1] - 2026-11-06
+
+### Changed
+
+- **`structured-config-secret` decodes TOML 1.1 `\xHH` escapes** — with
+  `github.com/pelletier/go-toml/v2` v2.4 (TOML 1.1), a quoted TOML value such
+  as `"abc\x2Ddef"` is now decoded (`abc-def`) instead of being rejected as
+  invalid TOML. Escapes that exist only in Go (`\a`, `\v`, octal) are still
+  rejected. The same upgrade bounds array/inline-table nesting depth in the
+  TOML parser.
+
+### Fixed
+
+- **Docker image tags in the manuals** — the installation and Docker usage
+  pages listed `:vX.Y.Z` as the exact-release image tag. GHCR publishes exact
+  releases without the `v` prefix (`ghcr.io/hodetech/leakwatch:1.8.1`), and the
+  floating minor pin is `:v1.8`. The EN/TR manuals now show the published tags,
+  and a documentation contract test checks these tables against
+  `.goreleaser.yml`.
+
+### Security
+
+- **Go toolchain moved to 1.27.3** — the Go 1.25 line is end-of-life and no
+  longer receives security backports, so `govulncheck` reported reachable
+  standard-library vulnerabilities (`crypto/x509`, `crypto/tls`, `net/http`,
+  `net/url`, `net/textproto`, `html/template`, `encoding/xml`, `encoding/asn1`)
+  that are fixed only in Go 1.26.9 and later. `go.mod`, every CI/release
+  workflow, and the `Dockerfile` builder image now use Go 1.27.3, the newest
+  supported release line. CI now lints with golangci-lint v2.15.0 and scans
+  with govulncheck v1.9.0, both of which support Go 1.27. Building from source
+  now requires **Go 1.27.3 or later**.
+- **Vulnerable modules patched** — this release ships
+  `github.com/go-git/go-git/v5` v5.19.3, `golang.org/x/net` v0.62.0,
+  `golang.org/x/crypto` v0.58.0, `google.golang.org/grpc` v1.84.0 and
+  `go.opentelemetry.io/otel/sdk` v1.47.0. Together they clear every reachable
+  `govulncheck` finding, plus grpc's GO-2026-6443 (imported but never called)
+  and the module-level x/net advisories.
+- **Release pipeline cache hardening** — the release job (which signs and
+  publishes artifacts) and the GitHub Pages build no longer restore Go
+  module/build caches written by other workflow runs, closing a
+  cache-poisoning path into published output.
+
 ## [v1.8.0] - 2026-08-11
 
 ### Added

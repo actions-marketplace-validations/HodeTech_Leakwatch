@@ -1,9 +1,9 @@
 # Leakwatch - Phased Development Roadmap
 
-> **Document Version:** 7.2
+> **Document Version:** 7.5
 > **Date:** 2026-04-09
 > **Status:** Approved
-> **Last Updated:** 2026-08-11
+> **Last Updated:** 2026-11-12
 
 ---
 
@@ -26,6 +26,7 @@
 | Phase 8.5 — GitHub Marketplace Action & Distribution | Completed | `v1.6.0` | 2026-05-25 |
 | Review Remediation Release | Released | `v1.7.0` | 2026-07-20 |
 | Phase 9 — Detection Accuracy & FP Reduction | Completed | `v1.8.0` | 2026-08-11 |
+| Security Maintenance Release | Released | `v1.8.4` | 2026-12-12 |
 | Phase 10 — Detector Library Expansion | Planned | `v1.9.0` | — |
 | Phase 11 — Verification Depth & Credential Impact | Planned | `v1.10.0` | — |
 | Phase 12 — Source Expansion (Confluence/Jira, org-scale) | Planned | `v1.11.0` | — |
@@ -33,6 +34,32 @@
 | Phase 14 — Honeytokens | Planned | `v1.13.0` | — |
 
 > **Prioritization note (v7.0):** the planned sequence is re-ordered so the work that most strengthens the core promise — accurate, verified, low-noise findings — comes first. Detection accuracy and false-positive reduction (Phase 9, completed in `v1.8.0`), broader coverage of high-blast-radius credential types (Phase 10), and deeper verification with credential-impact insight (Phase 11) precede new scan sources (Phase 12) and the inventory/honeytoken platform features (Phases 13–14). Rationale is detailed in [Planned Work — Prioritization](#planned-work--prioritization).
+
+### v1.8.4 Highlights
+
+- **Security maintenance** — Go 1.27.5 and updated network dependencies address current Go security advisories. AWS verification enforces its one-request budget even on retryable responses.
+- **Dependency and tooling updates** — refresh the AWS and Google Cloud SDKs, Git and Slack libraries, VS Code tooling, and GitHub Actions.
+
+### v1.8.3 Highlights
+
+- **Signed multi-arch container images** — the manifest lists behind `:latest`, `:X.Y.Z`, and `:vX.Y` now carry a keyless cosign signature, and every image is signed by digest, so keyless `cosign verify` against `ghcr.io/hodetech/leakwatch:latest` works (the exact command is in the installation manual). Earlier releases signed only the per-architecture images
+- **Working install instructions** — the prebuilt-binary commands in the manuals pointed at assets that returned HTTP 404; they now follow a download → verify → install flow with tested `cosign verify-blob` and checksum commands, and the documented `leakwatch version` output matches the binary
+- **Node 24 pipeline** — the site deployment and VS Code release workflows no longer run Node.js 20 actions
+- **Documented release recovery** — the release standards describe what to do if a release fails after the images are pushed
+
+### v1.8.2 Highlights
+
+- **Patched Go toolchain and zstd decoder** — builds, CI, release binaries, and the Docker image use Go 1.27.4 (GO-2026-6859), and `klauspost/compress` v1.20.2 fixes a zstd panic reachable through container-layer decompression (GO-2026-6865). Building from source requires Go 1.27.4 or later
+- **Current dependencies** — AWS SDK for Go v2, `google.golang.org/api` with gRPC v1.85.0, and `slack-go/slack` v0.35.0
+- **CodeQL Action v4 for SARIF upload** — the GitHub Action no longer depends on the CodeQL Action v3 line that is being deprecated
+- **Verified release pipeline** — GoReleaser, cosign, syft, and the artifact actions moved to current majors after a snapshot dry run
+
+### v1.8.1 Highlights
+
+- **Supported, patched toolchain** — builds, CI, release binaries, and the Docker image use Go 1.27.3 (the Go 1.25 line is end-of-life). Building from source requires Go 1.27.3 or later
+- **Patched dependencies** — every reachable `govulncheck` finding in `go-git`, `x/net`, `x/crypto`, `grpc`, and `otel/sdk` is cleared
+- **Release-pipeline hardening** — the signing and publishing job and the Pages build no longer restore Go caches written by other workflow runs
+- **Accurate Docker tags** — the manuals now list the image tags GHCR actually publishes (`:1.8.1`, `:v1.8`, `:latest`)
 
 ### v1.8.0 Highlights
 
@@ -802,6 +829,10 @@ Source packages (no formal standard, but visible gaps):
 | `v1.6.0` | Phase 8.5 | GitHub Marketplace Action, `github` output format, config wiring | 2026-05-25 |
 | `v1.7.0` | Review Remediation | Full-project review remediation, correctness, security, and CI hardening | 2026-07-20 |
 | `v1.8.0` | Phase 9 | Detection accuracy & false-positive reduction | 2026-08-11 |
+| `v1.8.1` | Maintenance | Go 1.27.3 toolchain, patched dependencies, release-pipeline hardening | 2026-11-06 |
+| `v1.8.2` | Maintenance | Go 1.27.4 toolchain, zstd decoder fix, current dependencies and release-pipeline actions | 2026-11-12 |
+| `v1.8.3` | Maintenance | Signed multi-arch images, corrected install instructions, Node 24 artifact actions | 2026-11-12 |
+| `v1.8.4` | Maintenance | Patched Go and network dependencies, bounded AWS verification, refreshed tooling | 2026-12-12 |
 | `v1.9.0` | Phase 10 | Detector library expansion | — |
 | `v1.10.0` | Phase 11 | Verification depth & credential impact | — |
 | `v1.11.0` | Phase 12 | Source expansion (Confluence/Jira, org-scale) | — |

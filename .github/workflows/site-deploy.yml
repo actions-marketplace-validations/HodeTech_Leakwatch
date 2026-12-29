@@ -24,24 +24,30 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@44694675825211faa026b3c33043df3e48a5fa00 # v6.0.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.25.12"
-          cache-dependency-path: tools/site-build/go.sum
+          go-version: "1.27.5"
+          # The output is published to GitHub Pages: build from a clean cache
+          # so state written by other runs cannot alter the deployed site.
+          cache: false
 
       - name: Compile user manuals into the site
         working-directory: tools/site-build
         run: go run . -strict
 
       - name: Upload site artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
+          # v4+ drops dotfiles by default; site/.nojekyll must keep shipping
+          # exactly as it did under v3 (and v5 bundles upload-artifact v7 on
+          # Node 24 instead of v4 on the deprecated Node 20).
+          include-hidden-files: true
 
   deploy:
     needs: build
@@ -56,4 +62,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

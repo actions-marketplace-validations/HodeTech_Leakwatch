@@ -1,7 +1,7 @@
 # Leakwatch - Git Repository Scanning Guide
 
-> **Document Version:** 1.1
-> **Date:** 2026-08-11
+> **Document Version:** 1.4
+> **Date:** 2026-11-12
 > **Status:** Approved
 
 ---
@@ -353,7 +353,7 @@ jobs:
 
       - name: Upload SARIF results
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: results.sarif
 ```
@@ -365,7 +365,7 @@ jobs:
 ```yaml
 secret-scan:
   stage: test
-  image: golang:1.25-alpine
+  image: golang:1.27-alpine
   before_script:
     - go install github.com/HodeTech/leakwatch@latest
   script:
